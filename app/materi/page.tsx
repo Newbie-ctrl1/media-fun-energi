@@ -53,7 +53,7 @@ export default function MateriPage() {
               Jelajahi 9 Jenis Energi di Sekitar Kita! ⚡
             </h1>
             <p className="text-lg font-semibold text-slate-700">
-              Ketuk setiap kartu untuk melihat gambar 3D, mendengarkan suara, dan
+              Ketuk setiap kartu untuk melihat gambar 2D, mendengarkan suara, dan
               mengumpulkan semua <strong>9 Bintang Energi</strong>!
             </p>
           </div>
@@ -223,7 +223,7 @@ export default function MateriPage() {
                     style={{ color: energy.colors.badgeText }}
                     className="font-heading font-bold text-sm inline-flex items-center gap-1 group-hover:translate-x-1 transition-transform"
                   >
-                    <span>Buka Kartu 3D</span>
+                    <span>Buka Kartu 2D</span>
                     <ArrowRight className="w-4 h-4" />
                   </span>
                   <span className="text-xs font-bold text-slate-500">

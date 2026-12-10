@@ -5,7 +5,6 @@ import { motion, AnimatePresence } from "framer-motion";
 import {
   Rocket,
   BatteryCharging,
-  Volume2,
   CheckCircle2,
   XCircle,
   Trophy,
@@ -17,7 +16,6 @@ import { QUIZ_QUESTIONS, getEnergyById } from "@/lib/energy-data";
 import { useProgress } from "@/components/ProgressProvider";
 import { EnergyImageSlot } from "@/components/EnergyImageSlot";
 import { PushButton, PushLink } from "@/components/PushButton";
-import { playSound, speakIndonesian, stopSpeaking } from "@/lib/audio";
 import { fireBigVictoryConfetti, fireCelebrationConfetti } from "@/lib/confetti";
 
 export default function KuisPage() {
@@ -40,20 +38,14 @@ export default function KuisPage() {
   const handleSelectOption = (idx: number) => {
     if (answered) return;
     setSelectedOption(idx);
-    stopSpeaking();
 
     if (idx === question.correctIndex) {
       setScore((prev) => prev + 1);
-      playSound("chime");
       fireCelebrationConfetti([energy.colors.accent, "#10B981", "#FFD166"]);
-    } else {
-      playSound("boing");
     }
   };
 
   const handleNext = () => {
-    playSound("pop");
-    stopSpeaking();
     if (currentIdx + 1 < totalQuestions) {
       setCurrentIdx((prev) => prev + 1);
       setSelectedOption(null);
@@ -61,17 +53,12 @@ export default function KuisPage() {
       setFinished(true);
       recordQuizScore(score);
       if (score >= 6) {
-        playSound("fanfare");
         fireBigVictoryConfetti();
-      } else {
-        playSound("chime");
       }
     }
   };
 
   const handleRestart = () => {
-    playSound("pop");
-    stopSpeaking();
     setCurrentIdx(0);
     setSelectedOption(null);
     setScore(0);
@@ -202,7 +189,7 @@ export default function KuisPage() {
           </div>
 
           <div className="flex flex-wrap items-center justify-center gap-4 pt-2">
-            <PushButton variant="sunny" size="lg" onClick={handleRestart}>
+            <PushButton variant="sunny" size="lg" silent onClick={handleRestart}>
               <RotateCcw className="w-5 h-5" />
               <span>Main Kuis Lagi</span>
             </PushButton>
@@ -242,23 +229,12 @@ export default function KuisPage() {
                 </div>
               </div>
 
-              {/* Question & Read Aloud */}
+              {/* Question */}
               <div className="md:col-span-7 space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="px-3.5 py-1 rounded-full bg-amber-100 border border-amber-300 font-heading font-bold text-amber-900 text-sm">
                     Pertanyaan #{question.id}
                   </span>
-                  <PushButton
-                    variant="sky"
-                    silent
-                    onClick={() => {
-                      playSound("pop");
-                      speakIndonesian(question.question);
-                    }}
-                  >
-                    <Volume2 className="w-5 h-5" />
-                    <span>Bacakan Soal 🔊</span>
-                  </PushButton>
                 </div>
 
                 <h2 className="font-heading font-bold text-2xl sm:text-[1.7rem] text-slate-900 leading-snug">

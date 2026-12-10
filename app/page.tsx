@@ -243,7 +243,7 @@ export default function HomePage() {
                 2. Bioskop Energi
               </h3>
               <p className="text-slate-700 font-semibold text-base">
-                Tonton cerita animasi singkat setiap energi & guru bisa sematkan
+                Tonton video pembelajaran petualangan energi & guru bisa sematkan
                 video YouTube pilihan!
               </p>
             </div>
