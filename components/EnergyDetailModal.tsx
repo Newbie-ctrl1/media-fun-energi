@@ -13,11 +13,12 @@ import {
 import { EnergyId, EnergyItem } from "@/lib/energy-data";
 import { EnergyImageSlot } from "@/components/EnergyImageSlot";
 import { PushButton } from "@/components/PushButton";
-import { playSound, speakIndonesian, stopSpeaking } from "@/lib/audio";
+import { playSound, playEnergyNarration, stopSpeaking } from "@/lib/audio";
 import { fireCelebrationConfetti } from "@/lib/confetti";
 
 interface EnergyDetailModalProps {
   energy: EnergyItem | null;
+  audioSrc?: string;
   isMastered: boolean;
   onClose: () => void;
   onMaster: (energy: EnergyItem) => void;
@@ -26,6 +27,7 @@ interface EnergyDetailModalProps {
 
 export function EnergyDetailModal({
   energy,
+  audioSrc,
   isMastered,
   onClose,
   onMaster,
@@ -73,7 +75,7 @@ export function EnergyDetailModal({
 
     const currentId = energy.id;
     playSound("pop");
-    const ok = speakIndonesian(energy.speechText, {
+    const ok = playEnergyNarration(audioSrc ?? energy.audio, energy.speechText, {
       onStart: () => setSpeakingEnergyId(currentId),
       onEnd: () => setSpeakingEnergyId(null),
       onError: () => setSpeakingEnergyId(null),

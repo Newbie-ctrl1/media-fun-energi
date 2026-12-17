@@ -4,6 +4,7 @@ export type SoundEffect = "pop" | "chime" | "boing" | "fanfare" | "catch";
 
 let audioCtx: AudioContext | null = null;
 let globalMuted = false;
+let activeRecordedAudio: HTMLAudioElement | null = null;
 
 export function setAudioMuted(muted: boolean) {
   globalMuted = muted;
@@ -124,7 +125,23 @@ export function playSound(effect: SoundEffect) {
   }
 }
 
+function notifyNarrationState(active: boolean) {
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(
+      new CustomEvent("energy-narration-change", { detail: { active } })
+    );
+  }
+}
+
 export function stopSpeaking() {
+  notifyNarrationState(false);
+  if (activeRecordedAudio) {
+    activeRecordedAudio.onended = null;
+    activeRecordedAudio.onerror = null;
+    activeRecordedAudio.pause();
+    activeRecordedAudio.currentTime = 0;
+    activeRecordedAudio = null;
+  }
   if (typeof window !== "undefined" && "speechSynthesis" in window) {
     window.speechSynthesis.cancel();
   }
@@ -147,7 +164,7 @@ export function speakIndonesian(
     return false;
   }
 
-  window.speechSynthesis.cancel();
+  stopSpeaking();
 
   const utterance = new SpeechSynthesisUtterance(text);
   utterance.lang = "id-ID";
@@ -162,10 +179,65 @@ export function speakIndonesian(
     utterance.voice = indonesianVoice;
   }
 
-  utterance.onstart = () => callbacks?.onStart?.();
-  utterance.onend = () => callbacks?.onEnd?.();
-  utterance.onerror = () => callbacks?.onError?.();
+  utterance.onstart = () => {
+    notifyNarrationState(true);
+    callbacks?.onStart?.();
+  };
+  utterance.onend = () => {
+    notifyNarrationState(false);
+    callbacks?.onEnd?.();
+  };
+  utterance.onerror = () => {
+    notifyNarrationState(false);
+    callbacks?.onError?.();
+  };
 
   window.speechSynthesis.speak(utterance);
   return true;
+}
+
+export function playEnergyNarration(
+  audioUrl: string | undefined,
+  fallbackText: string,
+  callbacks?: {
+    onStart?: () => void;
+    onEnd?: () => void;
+    onError?: () => void;
+  }
+): boolean {
+  stopSpeaking();
+
+  if (typeof window !== "undefined" && audioUrl) {
+    const audio = new Audio(audioUrl);
+    activeRecordedAudio = audio;
+
+    audio.onended = () => {
+      if (activeRecordedAudio === audio) {
+        activeRecordedAudio = null;
+      }
+      notifyNarrationState(false);
+      callbacks?.onEnd?.();
+    };
+
+    audio.onerror = () => {
+      if (activeRecordedAudio === audio) {
+        activeRecordedAudio = null;
+      }
+      notifyNarrationState(false);
+      speakIndonesian(fallbackText, callbacks);
+    };
+
+    notifyNarrationState(true);
+    callbacks?.onStart?.();
+    audio.play().catch(() => {
+      if (activeRecordedAudio === audio) {
+        activeRecordedAudio = null;
+      }
+      notifyNarrationState(false);
+      speakIndonesian(fallbackText, callbacks);
+    });
+    return true;
+  }
+
+  return speakIndonesian(fallbackText, callbacks);
 }

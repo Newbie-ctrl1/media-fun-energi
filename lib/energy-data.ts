@@ -32,6 +32,7 @@ export interface EnergyItem {
   tagline: string;
   emoji: string;
   image: string;
+  audio?: string;
   colors: EnergyThemeColors;
   bentoClass: string;
   explanation: string;
@@ -49,6 +50,7 @@ export const ENERGIES: EnergyItem[] = [
     tagline: "Energi dari benda yang bergerak & berputar!",
     emoji: "🌬️",
     image: "/images/energi-gerak.png",
+    audio: "/audio/energi-gerak.mp4",
     colors: {
       bgSoft: "#E0F2FE",
       cardBg: "#F0F9FF",
